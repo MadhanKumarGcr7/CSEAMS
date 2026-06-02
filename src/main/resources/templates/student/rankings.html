@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Campus Leaderboard - MCET</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .rank-gold { color: #f59e0b; font-size: 18px; font-weight: 800; }
+        .rank-silver { color: #94a3b8; font-size: 17px; font-weight: 800; }
+        .rank-bronze { color: #b45309; font-size: 16px; font-weight: 800; }
+        .rank-regular { color: var(--text-muted); font-size: 14px; font-weight: 600; }
+        
+        .leaderboard-card {
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div th:replace="~{common/sidebar :: sidebar('rankings')}"></div>
+        
+        <div class="main-wrapper">
+            <!-- Navbar -->
+            <div th:replace="~{common/navbar :: navbar('Campus Leaderboards')}"></div>
+            
+            <div class="content-body animate-fade-in" style="max-width: 900px; margin: 0 auto;">
+                
+                <!-- Tabs Navigation -->
+                <div class="tabs-container">
+                    <button class="tab-btn active" data-tab="overall-tab">
+                        <i class="fa-solid fa-earth-americas" style="margin-right: 6px;"></i> Overall Leaderboard
+                    </button>
+                    <button class="tab-btn" data-tab="dept-tab" th:if="${deptLeaderboard != null}">
+                        <i class="fa-solid fa-building-columns" style="margin-right: 6px;"></i> Department Standings
+                    </button>
+                    <button class="tab-btn" data-tab="year-tab">
+                        <i class="fa-solid fa-users" style="margin-right: 6px;"></i> Year Standings
+                    </button>
+                </div>
+
+                <!-- 1. OVERALL LEADERBOARD TAB -->
+                <div id="overall-tab" class="tab-content active glass-card leaderboard-card">
+                    <h3 style="margin-bottom: 20px;">Overall Campus Standings</h3>
+                    <div class="custom-table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Roll Number</th>
+                                    <th>Student Name</th>
+                                    <th>Department</th>
+                                    <th>Events</th>
+                                    <th>Total Points</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="rank : ${overallLeaderboard}">
+                                    <td>
+                                        <span th:if="${rank.overallRank == 1}" class="rank-gold"><i class="fa-solid fa-trophy"></i> 1</span>
+                                        <span th:if="${rank.overallRank == 2}" class="rank-silver"><i class="fa-solid fa-medal"></i> 2</span>
+                                        <span th:if="${rank.overallRank == 3}" class="rank-bronze"><i class="fa-solid fa-medal"></i> 3</span>
+                                        <span th:if="${rank.overallRank > 3}" class="rank-regular" th:text="${rank.overallRank}">4</span>
+                                    </td>
+                                    <td th:text="${rank.student.rollNumber}" style="font-weight: 700; color: var(--accent-gold);">21CS001</td>
+                                    <td th:text="${rank.student.fullName}" th:style="${rank.student.studentId == student.studentId ? 'font-weight: 800; color:#fff;' : ''}">Student Name</td>
+                                    <td th:text="${rank.student.department.deptCode}">CSE</td>
+                                    <td th:text="${rank.eventsCount}">5</td>
+                                    <td th:text="${rank.totalPoints}" style="font-weight: 800; font-size: 15px; color: var(--accent-blue);">110</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(overallLeaderboard)}">
+                                    <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 20px;">No rankings available.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 2. DEPARTMENT LEADERBOARD TAB -->
+                <div id="dept-tab" class="tab-content glass-card leaderboard-card" th:if="${deptLeaderboard != null}">
+                    <h3 style="margin-bottom: 20px;" th:text="${student.department.deptCode} + ' Department Standings'">CSE Department Standings</h3>
+                    <div class="custom-table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Dept Rank</th>
+                                    <th>Roll Number</th>
+                                    <th>Student Name</th>
+                                    <th>Year</th>
+                                    <th>Events</th>
+                                    <th>Total Points</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="rank : ${deptLeaderboard}">
+                                    <td>
+                                        <span th:if="${rank.deptRank == 1}" class="rank-gold"><i class="fa-solid fa-trophy"></i> 1</span>
+                                        <span th:if="${rank.deptRank == 2}" class="rank-silver"><i class="fa-solid fa-medal"></i> 2</span>
+                                        <span th:if="${rank.deptRank == 3}" class="rank-bronze"><i class="fa-solid fa-medal"></i> 3</span>
+                                        <span th:if="${rank.deptRank > 3}" class="rank-regular" th:text="${rank.deptRank}">4</span>
+                                    </td>
+                                    <td th:text="${rank.student.rollNumber}" style="font-weight: 700; color: var(--accent-gold);">21CS001</td>
+                                    <td th:text="${rank.student.fullName}" th:style="${rank.student.studentId == student.studentId ? 'font-weight: 800; color:#fff;' : ''}">Student Name</td>
+                                    <td th:text="${rank.student.yearOfStudy}">4</td>
+                                    <td th:text="${rank.eventsCount}">5</td>
+                                    <td th:text="${rank.totalPoints}" style="font-weight: 800; font-size: 15px; color: var(--accent-blue);">110</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3. YEAR LEADERBOARD TAB -->
+                <div id="year-tab" class="tab-content glass-card leaderboard-card">
+                    <h3 style="margin-bottom: 20px;" th:text="'Year ' + ${student.yearOfStudy} + ' Standing Leaderboard'">Year 4 Standing Leaderboard</h3>
+                    <div class="custom-table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Year Rank</th>
+                                    <th>Roll Number</th>
+                                    <th>Student Name</th>
+                                    <th>Department</th>
+                                    <th>Events</th>
+                                    <th>Total Points</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="rank : ${yearLeaderboard}">
+                                    <td>
+                                        <span th:if="${rank.yearRank == 1}" class="rank-gold"><i class="fa-solid fa-trophy"></i> 1</span>
+                                        <span th:if="${rank.yearRank == 2}" class="rank-silver"><i class="fa-solid fa-medal"></i> 2</span>
+                                        <span th:if="${rank.yearRank == 3}" class="rank-bronze"><i class="fa-solid fa-medal"></i> 3</span>
+                                        <span th:if="${rank.yearRank > 3}" class="rank-regular" th:text="${rank.yearRank}">4</span>
+                                    </td>
+                                    <td th:text="${rank.student.rollNumber}" style="font-weight: 700; color: var(--accent-gold);">21CS001</td>
+                                    <td th:text="${rank.student.fullName}" th:style="${rank.student.studentId == student.studentId ? 'font-weight: 800; color:#fff;' : ''}">Student Name</td>
+                                    <td th:text="${rank.student.department.deptCode}">CSE</td>
+                                    <td th:text="${rank.eventsCount}">5</td>
+                                    <td th:text="${rank.totalPoints}" style="font-weight: 800; font-size: 15px; color: var(--accent-blue);">110</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

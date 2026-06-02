@@ -1,0 +1,31 @@
+<div class="navbar" th:fragment="navbar(pageTitle)">
+    <div class="page-title" th:text="${pageTitle}">Portal</div>
+    <div class="navbar-actions">
+        <span style="font-size: 13px; color: var(--text-muted);" id="current-time"></span>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const updateTime = () => {
+                const now = new Date();
+                const timeEl = document.getElementById('current-time');
+                if (timeEl) {
+                    const day = String(now.getDate()).padStart(2, '0');
+                    const month = String(now.getMonth() + 1).padStart(2, '0');
+                    const year = now.getFullYear();
+                    
+                    let hours = now.getHours();
+                    const minutes = String(now.getMinutes()).padStart(2, '0');
+                    const seconds = String(now.getSeconds()).padStart(2, '0');
+                    const ampm = hours >= 12 ? 'PM' : 'AM';
+                    hours = hours % 12;
+                    hours = hours ? hours : 12;
+                    const strTime = String(hours).padStart(2, '0') + ':' + minutes + ':' + seconds + ' ' + ampm;
+                    
+                    timeEl.textContent = day + '/' + month + '/' + year + ' ' + strTime;
+                }
+            };
+            updateTime();
+            setInterval(updateTime, 1000);
+        });
+    </script>
+</div>

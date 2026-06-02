@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Certificates - MCET</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .cert-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        .cert-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 30px 20px;
+            transition: all 0.3s ease;
+        }
+        .cert-card:hover {
+            transform: translateY(-4px);
+        }
+        .cert-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 16px;
+        }
+        .cert-winner { background: rgba(245, 158, 11, 0.15); color: #f59e0b; box-shadow: 0 0 20px rgba(245, 158, 11, 0.25); }
+        .cert-runner { background: rgba(148, 163, 184, 0.15); color: #94a3b8; box-shadow: 0 0 20px rgba(148, 163, 184, 0.25); }
+        .cert-participation { background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); box-shadow: var(--glow-blue); }
+        .cert-event-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent-gold);
+            margin-bottom: 6px;
+        }
+        .cert-position {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .cert-date {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div th:replace="~{common/sidebar :: sidebar('certificates')}"></div>
+        
+        <div class="main-wrapper">
+            <div th:replace="~{common/navbar :: navbar('My Certificates & Achievements')}"></div>
+            
+            <div class="content-body animate-fade-in">
+                <!-- Header -->
+                <div style="margin-bottom: 30px;">
+                    <h2 style="font-size: 20px; font-weight: 700;"><i class="fa-solid fa-award" style="color: var(--accent-gold); margin-right: 8px;"></i> My Achievements & Certificates</h2>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 6px;">Certificates are awarded for winning or runner-up positions. Download your PDF certificate below.</p>
+                </div>
+
+                <!-- Certificates Grid -->
+                <div class="cert-grid">
+                    <div class="glass-card cert-card animate-fade-in" th:each="achievement : ${achievements}">
+                        <!-- Icon by type -->
+                        <div class="cert-icon" th:classappend="${achievement.achievementType.name() == 'Winner' ? 'cert-winner' : (achievement.achievementType.name() == 'Runner_Up' ? 'cert-runner' : 'cert-participation')}">
+                            <i th:class="${achievement.achievementType.name() == 'Winner' ? 'fa-solid fa-trophy' : (achievement.achievementType.name() == 'Runner_Up' ? 'fa-solid fa-medal' : 'fa-solid fa-star')}"></i>
+                        </div>
+
+                        <div class="cert-position" th:text="${achievement.achievementType.name().replace('_', '-')}">Winner</div>
+                        <div class="cert-event-name" th:text="${achievement.event.eventName}">National Robotics Olympiad</div>
+                        <div class="cert-date" th:text="${'Awarded on: ' + achievement.awardedDate}">Awarded on: 2025-10-05</div>
+                        <div th:text="${achievement.description}" style="font-size: 12px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.4;">Achievement description.</div>
+
+                        <!-- Certificate actions -->
+                        <div style="width: 100%; display: flex; flex-direction: column; gap: 10px;">
+                            <!-- If already generated, show download -->
+                            <a th:if="${achievement.certificatePath != null && !achievement.certificatePath.isEmpty()}"
+                               th:href="${achievement.certificatePath}"
+                               target="_blank"
+                               class="btn-primary"
+                               style="text-decoration: none; display: block; text-align: center; background: linear-gradient(135deg, var(--accent-emerald), #059669); box-shadow: 0 0 15px rgba(16,185,129,0.3);">
+                                <i class="fa-solid fa-download" style="margin-right: 6px;"></i> Download PDF
+                            </a>
+                            <!-- Generate button -->
+                            <button th:if="${achievement.certificatePath == null || achievement.certificatePath.isEmpty()}"
+                                    th:onclick="'generateCertificate(' + ${achievement.achievementId} + ')'"
+                                    class="btn-primary"
+                                    style="background: linear-gradient(135deg, var(--accent-gold), #b45309); box-shadow: var(--glow-gold);">
+                                <i class="fa-solid fa-file-pdf" style="margin-right: 6px;"></i> Generate Certificate
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Empty state -->
+                    <div th:if="${#lists.isEmpty(achievements)}" class="glass-card" style="grid-column: 1 / -1; text-align: center; padding: 50px; color: var(--text-muted);">
+                        <i class="fa-regular fa-certificate" style="font-size: 50px; color: var(--accent-gold); margin-bottom: 16px; display: block;"></i>
+                        <h3 style="margin-bottom: 8px;">No Achievements Yet</h3>
+                        <p style="font-size: 13px;">Participate in events and win to earn certificates here!</p>
+                        <a href="/student/events" class="btn-primary" style="display: inline-block; margin-top: 20px; text-decoration: none;">Browse Events</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/main.js}"></script>
+    <script>
+        async function generateCertificate(achievementId) {
+            Toast.info('Generating your certificate, please wait...');
+            try {
+                const result = await API.post(`/api/student/certificate/${achievementId}/generate`);
+                if (result && result.url) {
+                    Toast.success('Certificate generated successfully!');
+                    setTimeout(() => window.location.reload(), 800);
+                }
+            } catch (err) {
+                Toast.error(err.message || 'Certificate generation failed.');
+            }
+        }
+    </script>
+</body>
+</html>

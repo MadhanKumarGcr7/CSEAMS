@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Directory - MCET</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .search-box {
+            position: relative;
+            max-width: 300px;
+            flex-grow: 1;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div th:replace="~{common/sidebar :: sidebar('students')}"></div>
+        
+        <div class="main-wrapper">
+            <!-- Navbar -->
+            <div th:replace="~{common/navbar :: navbar('Student Directory')}"></div>
+            
+            <div class="content-body animate-fade-in">
+                <!-- Action Header -->
+                <div class="action-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div class="search-box">
+                        <span style="position: absolute; left: 14px; top: 12px; color: var(--text-muted);">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        <input type="text" id="search-input" class="form-control" style="padding-left: 40px;" placeholder="Search students by name or roll no...">
+                    </div>
+                </div>
+
+                <!-- Students Table -->
+                <div class="glass-card">
+                    <div class="custom-table-container">
+                        <table class="custom-table" id="students-table">
+                            <thead>
+                                <tr>
+                                    <th>Roll Number</th>
+                                    <th>Full Name</th>
+                                    <th>Department</th>
+                                    <th>Year</th>
+                                    <th>Email</th>
+                                    <th>Mobile</th>
+                                    <th>Total Points</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="ranking : ${rankings}">
+                                    <td th:text="${ranking.student.rollNumber}" style="font-weight: 700; color: var(--accent-gold);">21CS001</td>
+                                    <td th:text="${ranking.student.fullName}">Arjun Mehta</td>
+                                    <td th:text="${ranking.student.department.deptCode}">CSE</td>
+                                    <td th:text="${ranking.student.yearOfStudy}">4</td>
+                                    <td th:text="${ranking.student.email}">student@mcet.edu</td>
+                                    <td th:text="${ranking.student.mobile != null && !ranking.student.mobile.isEmpty() ? ranking.student.mobile : 'N/A'}">9876543210</td>
+                                    <td style="font-weight: 800; color: #10b981;" th:text="${ranking.totalPoints}">0</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(rankings)}">
+                                    <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">No students found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/main.js}"></script>
+    <script>
+        // Live Table Search
+        document.getElementById('search-input').addEventListener('keyup', (e) => {
+            const query = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#students-table tbody tr');
+            rows.forEach(row => {
+                if (row.cells.length < 2) return;
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<div class="sidebar" th:fragment="sidebar(activePage)">
+    <div class="brand-section" style="justify-content: center; margin-bottom: 30px;">
+        <img th:src="@{/images/logo.png}" alt="MCET Logo" style="max-width: 100%; height: auto;">
+    </div>
+    
+    <ul class="sidebar-nav">
+        <!-- Admin Navigation -->
+        <th:block sec:authorize="hasRole('Admin')">
+            <li class="nav-item" th:classappend="${activePage == 'dashboard' ? 'active' : ''}">
+                <a href="/admin/dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+            </li>
+            <li class="nav-item" th:classappend="${activePage == 'students' ? 'active' : ''}">
+                <a href="/admin/students"><i class="fa-solid fa-user-graduate"></i> Students</a>
+            </li>
+            <li class="nav-item" th:classappend="${activePage == 'staff' ? 'active' : ''}">
+                <a href="/admin/staff"><i class="fa-solid fa-user-tie"></i> Staff Coordinators</a>
+            </li>
+            <li class="nav-item" th:classappend="${activePage == 'departments' ? 'active' : ''}">
+                <a href="/admin/departments"><i class="fa-solid fa-building-columns"></i> Dept & Clubs</a>
+            </li>
+            <li class="nav-item" th:classappend="${activePage == 'events' ? 'active' : ''}">
+                <a href="/admin/events"><i class="fa-solid fa-calendar-days"></i> Events</a>
+            </li>
+            <li class="nav-item" th:classappend="${activePage == 'points-config' ? 'active' : ''}">
+                <a href="/admin/points-config"><i class="fa-solid fa-sliders"></i> Points Scheme</a>
+            </li>
+            <li class="nav-item" th:classappend="${activePage == 'reports' ? 'active' : ''}">
+                <a href="/admin/reports"><i class="fa-solid fa-file-invoice"></i> Reports</a>
+            </li>
+        </th:block>
+
+        <!-- Staff Navigation -->
+        <th:block sec:authorize="hasRole('Staff')">
+            <li class="nav-item" th:classappend="${activePage == 'dashboard' ? 'active' : ''}">
+                <a href="/staff/dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+            </li>
+            <li class="nav-item" th:classappend="${activePage == 'students' ? 'active' : ''}">
+                <a href="/staff/students"><i class="fa-solid fa-user-graduate"></i> Students Directory</a>
+            </li>
+            <li class="nav-item" th:classappend="${activePage == 'reports' ? 'active' : ''}">
+                <a href="/staff/reports"><i class="fa-solid fa-file-invoice"></i> Reports</a>
+            </li>
+        </th:block>
+
+        <!-- Student Navigation -->
+        <th:block sec:authorize="hasRole('Student')">
+            <li class="nav-item" th:classappend="${activePage == 'dashboard' ? 'active' : ''}">
+                <a href="/student/dashboard"><i class="fa-solid fa-house"></i> Home</a>
+            </li>
+            <li class="nav-item" th:classappend="${activePage == 'events' ? 'active' : ''}">
+                <a href="/student/events"><i class="fa-solid fa-calendar-days"></i> Browse Events</a>
+            </li>
+            <li class="nav-item" th:classappend="${activePage == 'history' ? 'active' : ''}">
+                <a href="/student/history"><i class="fa-solid fa-clock-rotate-left"></i> My History</a>
+            </li>
+            <li class="nav-item" th:classappend="${activePage == 'rankings' ? 'active' : ''}">
+                <a href="/student/rankings"><i class="fa-solid fa-trophy"></i> Leaderboard</a>
+            </li>
+            <li class="nav-item" th:classappend="${activePage == 'certificates' ? 'active' : ''}">
+                <a href="/student/certificates"><i class="fa-solid fa-award"></i> Certificates</a>
+            </li>
+            <li class="nav-item" th:classappend="${activePage == 'notifications' ? 'active' : ''}">
+                <a href="/student/notifications"><i class="fa-solid fa-bell"></i> Notifications</a>
+            </li>
+        </th:block>
+    </ul>
+
+    <div class="sidebar-footer">
+        <div class="user-badge">
+            <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+            <div class="user-info">
+                <div class="user-name" sec:authentication="name" style="font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">User</div>
+                <div class="user-role" style="font-size: 10px; color: var(--text-muted);">Active Profile</div>
+            </div>
+        </div>
+        <div style="margin-top: 15px; text-align: center;">
+            <a href="/logout" style="color: var(--accent-rose); text-decoration: none; font-size: 13px; font-weight: 700;">
+                <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+            </a>
+        </div>
+    </div>
+</div>

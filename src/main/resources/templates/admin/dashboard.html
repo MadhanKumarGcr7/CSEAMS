@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - MCET</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div th:replace="~{common/sidebar :: sidebar('dashboard')}"></div>
+        
+        <div class="main-wrapper">
+            <!-- Navbar -->
+            <div th:replace="~{common/navbar :: navbar('Admin Dashboard')}"></div>
+            
+            <div class="content-body animate-fade-in">
+                <!-- Stats Cards Grid -->
+                <div class="stats-grid">
+                    <div class="glass-card stat-card">
+                        <div class="stat-details">
+                            <p>Total Students</p>
+                            <h3 th:text="${stats.totalStudents}">0</h3>
+                        </div>
+                        <div class="stat-icon blue">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card stat-card">
+                        <div class="stat-details">
+                            <p>Staff Coordinators</p>
+                            <h3 th:text="${stats.totalStaff}">0</h3>
+                        </div>
+                        <div class="stat-icon purple">
+                            <i class="fa-solid fa-user-tie"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card stat-card">
+                        <div class="stat-details">
+                            <p>Active Departments</p>
+                            <h3 th:text="${stats.totalDepartments}">0</h3>
+                        </div>
+                        <div class="stat-icon gold">
+                            <i class="fa-solid fa-building-columns"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card stat-card">
+                        <div class="stat-details">
+                            <p>Clubs Registered</p>
+                            <h3 th:text="${stats.totalClubs}">0</h3>
+                        </div>
+                        <div class="stat-icon emerald">
+                            <i class="fa-solid fa-people-group"></i>
+                        </div>
+                    </div>
+                </div>
+                    <div class="glass-card stat-card">
+                        <div class="stat-details">
+                            <p>Upcoming Events</p>
+                            <h3 th:text="${stats.upcomingEvents}">0</h3>
+                        </div>
+                        <div class="stat-icon blue">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card stat-card">
+                        <div class="stat-details">
+                            <p>Completed Events</p>
+                            <h3 th:text="${stats.completedEvents}">0</h3>
+                        </div>
+                        <div class="stat-icon emerald">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Audit Log Section -->
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 20px;"><i class="fa-solid fa-shield-halved" style="color: var(--accent-gold); margin-right: 10px;"></i> Recent System Activities</h3>
+                    
+                    <div class="custom-table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Entity</th>
+                                    <th>Details</th>
+                                    <th>IP Address</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="log : ${recentLogs}">
+                                    <td th:text="${#temporals.format(log.timestamp, 'yyyy-MM-dd HH:mm:ss')}" style="color: var(--text-muted); font-size: 13px;">2025-01-01 00:00</td>
+                                    <td th:text="${log.user != null ? log.user.username : 'System'}" style="font-weight: 600;">admin</td>
+                                    <td>
+                                        <span class="badge" th:classappend="${log.action.contains('Delete') ? 'badge-cancelled' : (log.action.contains('Create') ? 'badge-approved' : 'badge-upcoming')}" th:text="${log.action}">Action</span>
+                                    </td>
+                                    <td th:text="${log.entityType != null ? log.entityType + ' (ID: ' + log.entityId + ')' : 'N/A'}" style="color: var(--text-muted); font-size: 13px;">Student</td>
+                                    <td th:text="${log.details}">Action details description</td>
+                                    <td th:text="${log.ipAddress}" style="font-family: monospace; color: var(--text-muted);">127.0.0.1</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(recentLogs)}">
+                                    <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">No system activities recorded yet.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

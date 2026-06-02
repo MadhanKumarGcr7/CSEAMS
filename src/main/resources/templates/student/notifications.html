@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Notifications - MCET</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .notif-card {
+            border-bottom: 1px solid var(--border-glass);
+            padding: 20px 0;
+        }
+        .notif-card:last-child {
+            border-bottom: none;
+        }
+        .notif-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .notif-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+        .notif-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+        .notif-message {
+            font-size: 14px;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        .notif-role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .role-all { background: rgba(59, 130, 246, 0.12); color: var(--accent-blue); }
+        .role-student { background: rgba(16, 185, 129, 0.12); color: var(--accent-emerald); }
+        .role-staff { background: rgba(139, 92, 246, 0.12); color: var(--accent-purple); }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div th:replace="~{common/sidebar :: sidebar('notifications')}"></div>
+        
+        <div class="main-wrapper">
+            <div th:replace="~{common/navbar :: navbar('Notifications & Announcements')}"></div>
+            
+            <div class="content-body animate-fade-in" style="max-width: 800px; margin: 0 auto;">
+                <div class="glass-card">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;">
+                        <h3><i class="fa-regular fa-bell" style="color: var(--accent-gold); margin-right: 8px;"></i> All Announcements</h3>
+                        <span style="font-size: 13px; color: var(--text-muted);" th:text="${#lists.size(notifications)} + ' announcements'">0 announcements</span>
+                    </div>
+
+                    <div class="notif-list">
+                        <div class="notif-card animate-fade-in" th:each="notif : ${notifications}">
+                            <div class="notif-header">
+                                <div>
+                                    <div class="notif-title" th:text="${notif.title}">Announcement Title</div>
+                                    <span class="notif-role-badge" th:classappend="${notif.targetRole.name() == 'All' ? 'role-all' : (notif.targetRole.name() == 'Student' ? 'role-student' : 'role-staff')}" th:text="${notif.targetRole}">All</span>
+                                </div>
+                                <div class="notif-time" th:text="${#temporals.format(notif.createdAt, 'dd MMM yyyy, HH:mm')}">01 Jan 2025, 10:00</div>
+                            </div>
+                            <p class="notif-message" th:text="${notif.message}">Full announcement message body text goes here.</p>
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(notifications)}" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                            <i class="fa-regular fa-bell-slash" style="font-size: 40px; margin-bottom: 12px; display: block;"></i>
+                            <p>No announcements at this moment.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

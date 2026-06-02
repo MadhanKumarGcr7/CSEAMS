@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Portal - MCET</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .notif-item {
+            border-bottom: 1px solid var(--border-glass);
+            padding: 15px 0;
+        }
+        .notif-item:last-child {
+            border-bottom: none;
+        }
+        .notif-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--accent-gold);
+        }
+        .notif-time {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div th:replace="~{common/sidebar :: sidebar('dashboard')}"></div>
+        
+        <div class="main-wrapper">
+            <!-- Navbar -->
+            <div th:replace="~{common/navbar :: navbar('Student Home')}"></div>
+            
+            <div class="content-body animate-fade-in">
+                <!-- Welcome Card -->
+                <div class="glass-card" style="margin-bottom: 40px; display: flex; align-items: center; gap: 20px;">
+                    <div class="user-avatar" style="width: 60px; height: 60px; font-size: 28px;">
+                        <i class="fa-solid fa-user-graduate" style="color: var(--accent-gold);"></i>
+                    </div>
+                    <div>
+                        <h2 th:text="'Welcome back, ' + ${student.fullName}">Student Name</h2>
+                        <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;" th:text="${student.rollNumber} + ' | Year ' + ${student.yearOfStudy} + ' | ' + ${student.department.deptName}">Roll Number | Year | Department</p>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="glass-card stat-card">
+                        <div class="stat-details">
+                            <p>My Total Points</p>
+                            <h3 th:text="${ranking.totalPoints}">0</h3>
+                        </div>
+                        <div class="stat-icon gold">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card stat-card">
+                        <div class="stat-details">
+                            <p>Campus Rank</p>
+                            <h3 th:text="${ranking.overallRank != null ? '#' + ranking.overallRank : 'N/A'}">#0</h3>
+                        </div>
+                        <div class="stat-icon blue">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card stat-card">
+                        <div class="stat-details">
+                            <p>Department Rank</p>
+                            <h3 th:text="${ranking.deptRank != null ? '#' + ranking.deptRank : 'N/A'}">#0</h3>
+                        </div>
+                        <div class="stat-icon purple">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card stat-card">
+                        <div class="stat-details">
+                            <p>Events Attended</p>
+                            <h3 th:text="${ranking.eventsCount}">0</h3>
+                        </div>
+                        <div class="stat-icon emerald">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications Panel -->
+                <div class="glass-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3><i class="fa-regular fa-bell" style="color: var(--accent-gold); margin-right: 8px;"></i> Recent Announcements</h3>
+                        <a href="/student/notifications" style="font-size: 13px; color: var(--accent-blue); text-decoration: none; font-weight: 600;">View All</a>
+                    </div>
+                    
+                    <div class="notif-list">
+                        <div class="notif-item" th:each="notif : ${notifications}">
+                            <div class="notif-title" th:text="${notif.title}">Announcement Title</div>
+                            <p th:text="${notif.message}" style="font-size: 13.5px; line-height: 1.5; color: var(--text-primary); margin-bottom: 6px;">Announcement body details.</p>
+                            <div class="notif-time" th:text="${#temporals.format(notif.createdAt, 'yyyy-MM-dd HH:mm')}">Time</div>
+                        </div>
+                        <div th:if="${#lists.isEmpty(notifications)}" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                            No announcements posted recently.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

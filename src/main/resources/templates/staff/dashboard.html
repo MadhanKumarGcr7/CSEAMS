@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Staff Dashboard - MCET</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div th:replace="~{common/sidebar :: sidebar('dashboard')}"></div>
+        
+        <div class="main-wrapper">
+            <!-- Navbar -->
+            <div th:replace="~{common/navbar :: navbar('Coordinator Dashboard')}"></div>
+            
+            <div class="content-body animate-fade-in">
+                <!-- Welcome Card -->
+                <div class="glass-card" style="margin-bottom: 40px; display: flex; align-items: center; gap: 20px;">
+                    <div class="stat-icon purple" style="width: 60px; height: 60px; font-size: 28px; border-radius: 50%;">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <div>
+                        <h2 th:text="'Hello, ' + ${staff.fullName}">Coordinator Name</h2>
+                        <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;" th:text="${staff.designation} + ' | ' + ${staff.department.deptName}">Designation | Department</p>
+                    </div>
+                </div>
+
+                <!-- Coordinated Events List -->
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 20px;"><i class="fa-solid fa-list-check" style="color: var(--accent-purple); margin-right: 8px;"></i> Coordinated Events</h3>
+                    
+                    <div class="custom-table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Event Name</th>
+                                    <th>Category</th>
+                                    <th>Event Date</th>
+                                    <th>Venue</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="event : ${events}">
+                                    <td th:text="${event.eventName}" style="font-weight: 700; color: var(--accent-gold);">Event Title</td>
+                                    <td th:text="${event.category.name().replace('_', ' ')}">Category</td>
+                                    <td th:text="${event.eventDate}">Date</td>
+                                    <td th:text="${event.venue}">Venue</td>
+                                    <td>
+                                        <span class="badge" th:classappend="'badge-' + ${event.status.name().toLowerCase()}" th:text="${event.status}">Upcoming</span>
+                                    </td>
+                                    <td>
+                                        <a th:href="'/staff/event-manage/' + ${event.eventId}" class="btn-primary" style="padding: 6px 14px; font-size: 12px; text-decoration: none;">
+                                            <i class="fa-solid fa-gear" style="margin-right: 6px;"></i> Manage
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(events)}">
+                                    <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">You are not assigned as a coordinator for any events.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

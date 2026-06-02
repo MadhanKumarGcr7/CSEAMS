@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Browse Events - MCET</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .event-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+        .event-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        .event-meta {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div th:replace="~{common/sidebar :: sidebar('events')}"></div>
+        
+        <div class="main-wrapper">
+            <!-- Navbar -->
+            <div th:replace="~{common/navbar :: navbar('Browse Events')}"></div>
+            
+            <div class="content-body animate-fade-in">
+                <!-- Search & Filters -->
+                <div style="margin-bottom: 30px; display: flex; gap: 20px; justify-content: space-between; flex-wrap: wrap;">
+                    <h3 style="font-size: 20px; font-weight: 700;">Upcoming Events Open for Registration</h3>
+                </div>
+
+                <!-- Events Grid -->
+                <div class="event-grid">
+                    <div class="glass-card event-card animate-fade-in" th:each="event : ${events}">
+                        <div>
+                            <!-- Header -->
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                                <span class="badge badge-upcoming" th:text="${event.category.name().replace('_', ' ')}">Category</span>
+                                <span class="badge" th:classappend="${event.status.name() == 'Upcoming' ? 'badge-ongoing' : 'badge-completed'}" th:text="${event.status}">Status</span>
+                            </div>
+                            
+                            <!-- Title -->
+                            <h3 th:text="${event.eventName}" style="font-size: 17px; font-weight: 700; margin-bottom: 8px; line-height: 1.4; color: var(--accent-gold);">Event Name</h3>
+                            
+                            <!-- Description -->
+                            <p th:text="${event.description}" style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 20px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">Event details and registration description text goes here.</p>
+                            
+                            <!-- Meta info -->
+                            <div class="event-meta">
+                                <i class="fa-regular fa-calendar" style="color: var(--accent-blue);"></i>
+                                <span th:text="${event.eventDate}">Date</span>
+                            </div>
+                            <div class="event-meta">
+                                <i class="fa-solid fa-location-dot" style="color: var(--accent-blue);"></i>
+                                <span th:text="${event.venue}">Venue</span>
+                            </div>
+                            <div class="event-meta">
+                                <i class="fa-solid fa-user-group" style="color: var(--accent-blue);"></i>
+                                <span th:text="${event.maxParticipants > 0 ? event.maxParticipants + ' Max Participants' : 'Unlimited Registrations'}">Capacity</span>
+                            </div>
+                            <div class="event-meta" style="margin-bottom: 20px; color: var(--accent-rose); font-weight: 600;">
+                                <i class="fa-regular fa-clock"></i>
+                                <span th:text="'Deadline: ' + ${event.regDeadline}">Deadline</span>
+                            </div>
+                        </div>
+
+                        <!-- Footer Actions -->
+                        <div style="border-top: 1px solid var(--border-glass); padding-top: 15px; margin-top: auto;">
+                            <!-- Already Registered -->
+                            <button th:if="${#lists.contains(registeredEventIds, event.eventId)}" class="btn-secondary" style="width: 100%; border-color: var(--accent-emerald); color: var(--accent-emerald); cursor: default;" disabled>
+                                <i class="fa-solid fa-circle-check"></i> Registered (Pending)
+                            </button>
+                            
+                            <!-- Not Registered -->
+                            <button th:if="${!#lists.contains(registeredEventIds, event.eventId)}" th:onclick="'registerForEvent(' + ${event.eventId} + ')'" class="btn-primary" style="width: 100%;">
+                                Register Now
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Empty state -->
+                    <div th:if="${#lists.isEmpty(events)}" class="glass-card" style="grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-muted);">
+                        <i class="fa-regular fa-calendar-times" style="font-size: 40px; color: var(--accent-rose); margin-bottom: 12px;"></i>
+                        <p>No upcoming events are open for registration at this moment.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/main.js}"></script>
+    <script>
+        async function registerForEvent(eventId) {
+            if (!confirm('Are you sure you want to register for this event?')) return;
+            try {
+                // Post to /api/events/{id}/register
+                await API.post(`/api/events/${eventId}/register`);
+                Toast.success('Registration request sent successfully! Pending coordinator approval.');
+                setTimeout(() => window.location.reload(), 1000);
+            } catch (err) {
+                Toast.error(err.message || 'Registration failed.');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Event Management - MCET</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .modal.open {
+            display: flex;
+        }
+        .modal-content {
+            width: 100%;
+            max-width: 600px;
+            margin: auto;
+            animation: zoomIn 0.25s ease;
+        }
+        @keyframes zoomIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-glass);
+            padding-bottom: 12px;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .close-modal:hover {
+            color: #fff;
+        }
+        .coordinator-list {
+            max-height: 120px;
+            overflow-y: auto;
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            padding: 10px;
+            background: rgba(255,255,255,0.01);
+        }
+        .coordinator-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div th:replace="~{common/sidebar :: sidebar('events')}"></div>
+        
+        <div class="main-wrapper">
+            <!-- Navbar -->
+            <div th:replace="~{common/navbar :: navbar('Event Management')}"></div>
+            
+            <div class="content-body animate-fade-in">
+                <!-- Action Header -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                    <h3 style="font-size: 20px; font-weight: 700;">Scheduled Events List</h3>
+                    <button class="btn-primary" onclick="openCreateModal()">
+                        <i class="fa-solid fa-plus" style="margin-right: 6px;"></i> Schedule Event
+                    </button>
+                </div>
+
+                <!-- Events Table -->
+                <div class="glass-card">
+                    <div class="custom-table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Event Name</th>
+                                    <th>Category</th>
+                                    <th>Event Date</th>
+                                    <th>Venue</th>
+                                    <th>Organiser</th>
+                                    <th>Deadline</th>
+                                    <th>Capacity</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="event : ${events}">
+                                    <td th:text="${event.eventName}" style="font-weight: 700; color: var(--accent-gold);">Coding Competition</td>
+                                    <td th:text="${event.category.name().replace('_', ' ')}">Technical</td>
+                                    <td th:text="${event.eventDate}">2025-11-20</td>
+                                    <td th:text="${event.venue}">Auditorium</td>
+                                    <td th:text="${event.organiser}">CSE Dept</td>
+                                    <td th:text="${event.regDeadline}">2025-11-15</td>
+                                    <td th:text="${event.maxParticipants > 0 ? event.maxParticipants : 'Unlimited'}">50</td>
+                                    <td>
+                                        <span class="badge" th:classappend="'badge-' + ${event.status.name().toLowerCase()}" th:text="${event.status}">Upcoming</span>
+                                    </td>
+                                    <td>
+                                        <div style="display: flex; gap: 8px;">
+                                            <button class="btn-icon" th:onclick="'openEditModal(' + ${event.eventId} + ')'" title="Edit">
+                                                <i class="fa-regular fa-edit" style="color: var(--accent-blue);"></i>
+                                            </button>
+                                            <button class="btn-icon" th:onclick="'deleteEvent(' + ${event.eventId} + ')'" title="Delete">
+                                                <i class="fa-regular fa-trash-can" style="color: var(--accent-rose);"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(events)}">
+                                    <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 30px;">No events scheduled.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create/Edit Modal -->
+    <div id="event-modal" class="modal">
+        <div class="glass-card modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Schedule Event</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="event-form">
+                <input type="hidden" id="eventId">
+                
+                <div class="form-group">
+                    <label class="form-label" for="eventName">Event Name</label>
+                    <input type="text" id="eventName" class="form-control" placeholder="e.g. Coding Competition" required>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label class="form-label" for="category">Category</label>
+                        <select id="category" class="form-control" required style="background-color: var(--bg-secondary);">
+                            <option value="Sports">Sports</option>
+                            <option value="Cultural">Cultural</option>
+                            <option value="Technical">Technical</option>
+                            <option value="Workshop">Workshop</option>
+                            <option value="Seminar">Seminar</option>
+                            <option value="Club_Activity">Club Activity</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="departmentId">Restricted to Dept (Optional)</label>
+                        <select id="departmentId" class="form-control" style="background-color: var(--bg-secondary);">
+                            <option value="">Open to All Departments</option>
+                            <option th:each="dept : ${departments}" th:value="${dept.deptId}" th:text="${dept.deptName}">CSE</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label class="form-label" for="eventDate">Event Date</label>
+                        <input type="date" id="eventDate" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="regDeadline">Registration Deadline</label>
+                        <input type="date" id="regDeadline" class="form-control" required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label class="form-label" for="venue">Venue</label>
+                        <input type="text" id="venue" class="form-control" placeholder="e.g. Mechanical Lab Block" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="maxParticipants">Max Participants (0=No Limit)</label>
+                        <input type="number" id="maxParticipants" class="form-control" min="0" value="0" required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label class="form-label" for="organiser">Organising Body / Committee</label>
+                        <select id="organiser" class="form-control" required style="background-color: var(--bg-secondary);">
+                            <optgroup label="Committees">
+                                <option value="Sports Committee">Sports Committee</option>
+                                <option value="Cultural Committee">Cultural Committee</option>
+                                <option value="Technical Committee">Technical Committee</option>
+                                <option value="Placement Cell">Placement Cell</option>
+                            </optgroup>
+                            <optgroup label="Departments">
+                                <option th:each="dept : ${departments}" th:value="${dept.deptCode + ' Department'}" th:data-dept-code="${dept.deptCode}" th:text="${dept.deptName}"></option>
+                            </optgroup>
+                            <optgroup label="Clubs">
+                                <option th:each="club : ${clubs}" th:value="${club.clubName}" th:data-advisor-id="${club.advisor != null ? club.advisor.staffId : ''}" th:text="${club.clubName}"></option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" id="status-group" style="display: none;">
+                        <label class="form-label" for="status">Status</label>
+                        <select id="status" class="form-control" style="background-color: var(--bg-secondary);">
+                            <option value="Upcoming">Upcoming</option>
+                            <option value="Ongoing">Ongoing</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="description">Event Description</label>
+                    <textarea id="description" class="form-control" rows="3" placeholder="Brief outline about the competition rules/prizes..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Assign Faculty Coordinators (Check all that apply)</label>
+                    <div class="coordinator-list">
+                        <div class="coordinator-item" th:each="staff : ${staffList}">
+                            <input type="checkbox" name="coordinatorIds" th:value="${staff.staffId}" th:id="'staff-' + ${staff.staffId}"
+                                   th:data-dept-code="${staff.department.deptCode}"
+                                   th:data-designation="${staff.designation}">
+                            <label th:for="'staff-' + ${staff.staffId}" th:text="${staff.fullName + ' (' + staff.department.deptCode + ')'}">Prof. Krishnan</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px;">
+                    <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Schedule Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script th:src="@{/js/main.js}"></script>
+    <script>
+        let isEditMode = false;
+
+        // Auto-select staff coordinator when organising body changes
+        document.addEventListener('DOMContentLoaded', () => {
+            const organiserSelect = document.getElementById('organiser');
+            if (organiserSelect) {
+                organiserSelect.addEventListener('change', function() {
+                    const checkboxes = document.querySelectorAll('input[name="coordinatorIds"]');
+                    checkboxes.forEach(cb => cb.checked = false);
+
+                    if (this.selectedIndex < 0) return;
+                    const selectedOption = this.options[this.selectedIndex];
+                    const value = this.value;
+
+                    // 1. If it's a Club: check the club's advisor
+                    const advisorId = selectedOption.getAttribute('data-advisor-id');
+                    if (advisorId) {
+                        const cb = document.getElementById(`staff-${advisorId}`);
+                        if (cb) cb.checked = true;
+                        return;
+                    }
+
+                    // 2. If it's a Department: check all staff belonging to that department
+                    const deptCode = selectedOption.getAttribute('data-dept-code');
+                    if (deptCode) {
+                        checkboxes.forEach(cb => {
+                            if (cb.getAttribute('data-dept-code') === deptCode) {
+                                cb.checked = true;
+                            }
+                        });
+                        return;
+                    }
+
+                    // 3. If it's a standard committee:
+                    if (value === 'Sports Committee') {
+                        checkboxes.forEach(cb => {
+                            if (cb.getAttribute('data-designation') === 'Sports Coordinator') {
+                                cb.checked = true;
+                            }
+                        });
+                    } else if (value === 'Cultural Committee') {
+                        const cb = document.getElementById('staff-2');
+                        if (cb) cb.checked = true;
+                    } else if (value === 'Technical Committee') {
+                        const cb = document.getElementById('staff-1');
+                        if (cb) cb.checked = true;
+                    }
+                });
+            }
+        });
+
+        function closeModal() {
+            document.getElementById('event-modal').classList.remove('open');
+        }
+
+        function openCreateModal() {
+            isEditMode = false;
+            document.getElementById('modal-title').textContent = 'Schedule Event';
+            document.getElementById('eventId').value = '';
+            document.getElementById('event-form').reset();
+            const tempOption = document.getElementById('temp-custom-option');
+            if (tempOption) {
+                tempOption.remove();
+            }
+            document.getElementById('status-group').style.display = 'none';
+            document.getElementById('event-modal').classList.add('open');
+            
+            // Trigger auto-selection for initial selection
+            const organiserSelect = document.getElementById('organiser');
+            if (organiserSelect) {
+                organiserSelect.dispatchEvent(new Event('change'));
+            }
+        }
+
+        async function openEditModal(id) {
+            isEditMode = true;
+            document.getElementById('modal-title').textContent = 'Edit Event Details';
+            document.getElementById('event-form').reset();
+            const tempOption = document.getElementById('temp-custom-option');
+            if (tempOption) {
+                tempOption.remove();
+            }
+            document.getElementById('status-group').style.display = 'block';
+
+            try {
+                const event = await API.get(`/api/events/${id}`);
+                if (event) {
+                    document.getElementById('eventId').value = event.eventId;
+                    document.getElementById('eventName').value = event.eventName;
+                    document.getElementById('category').value = event.category;
+                    document.getElementById('departmentId').value = event.departmentId || '';
+                    document.getElementById('eventDate').value = event.eventDate;
+                    document.getElementById('regDeadline').value = event.regDeadline;
+                    document.getElementById('venue').value = event.venue;
+                    document.getElementById('maxParticipants').value = event.maxParticipants;
+                    
+                    const organiserSelect = document.getElementById('organiser');
+                    organiserSelect.value = event.organiser;
+                    if (organiserSelect.value !== event.organiser) {
+                        const opt = document.createElement('option');
+                        opt.id = 'temp-custom-option';
+                        opt.value = event.organiser;
+                        opt.textContent = event.organiser;
+                        organiserSelect.appendChild(opt);
+                        organiserSelect.value = event.organiser;
+                    }
+                    
+                    document.getElementById('status').value = event.status;
+                    document.getElementById('description').value = event.description || '';
+
+                    // Check coordinator checkboxes
+                    const coords = event.coordinatorIds || [];
+                    coords.forEach(coordId => {
+                        const cb = document.getElementById(`staff-${coordId}`);
+                        if (cb) cb.checked = true;
+                    });
+
+                    document.getElementById('event-modal').classList.add('open');
+                }
+            } catch (err) {
+                Toast.error('Failed to load event details.');
+            }
+        }
+
+        document.getElementById('event-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('eventId').value;
+            const eventName = document.getElementById('eventName').value;
+            const category = document.getElementById('category').value;
+            const departmentId = document.getElementById('departmentId').value ? parseInt(document.getElementById('departmentId').value) : null;
+            const eventDate = document.getElementById('eventDate').value;
+            const regDeadline = document.getElementById('regDeadline').value;
+            const venue = document.getElementById('venue').value;
+            const maxParticipants = parseInt(document.getElementById('maxParticipants').value);
+            const organiser = document.getElementById('organiser').value;
+            const status = isEditMode ? document.getElementById('status').value : 'Upcoming';
+            const description = document.getElementById('description').value;
+
+            // Get selected coordinator check boxes
+            const coordinatorIds = Array.from(document.querySelectorAll('input[name="coordinatorIds"]:checked'))
+                    .map(cb => parseInt(cb.value));
+
+            const payload = { eventName, category, departmentId, eventDate, regDeadline, venue, maxParticipants, organiser, status, description, coordinatorIds };
+
+            try {
+                if (isEditMode) {
+                    await API.put(`/api/events/${id}`, payload);
+                    Toast.success('Event updated successfully.');
+                } else {
+                    await API.post('/api/events', payload);
+                    Toast.success('New event scheduled and notifications sent!');
+                }
+                closeModal();
+                setTimeout(() => window.location.reload(), 1000);
+            } catch (err) {
+                Toast.error(err.message || 'Failed to save event details.');
+            }
+        });
+
+        async function deleteEvent(id) {
+            if (!confirm('Are you sure you want to delete this event? This will delete all registrations, results, and awarded points!')) return;
+            try {
+                await API.delete(`/api/events/${id}`);
+                Toast.success('Event deleted successfully.');
+                setTimeout(() => window.location.reload(), 800);
+            } catch (err) {
+                Toast.error(err.message || 'Deletion failed.');
+            }
+        }
+    </script>
+</body>
+</html>

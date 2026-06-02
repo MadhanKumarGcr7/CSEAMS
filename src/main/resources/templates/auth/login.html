@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCET - Login</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: radial-gradient(circle, #ffffff 0%, #f1f5f9 100%);
+            padding: 20px;
+        }
+        .login-box {
+            width: 100%;
+            max-width: 420px;
+            animation: slideUp 0.5s ease;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .login-logo {
+            margin: 0 auto 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-logo img {
+            max-width: 300px;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.05));
+            transition: transform 0.3s ease;
+        }
+        .login-logo img:hover {
+            transform: scale(1.02);
+        }
+        .login-subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 6px;
+        }
+        .forgot-link {
+            float: right;
+            font-size: 13px;
+            color: var(--accent-gold);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .forgot-link:hover {
+            color: #fff;
+        }
+        .login-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box glass-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <img th:src="@{/images/logo.png}" alt="MCET Logo">
+                </div>
+                <h2 style="font-size: 26px; font-weight: 800; margin-bottom: 8px;">
+                    Welcome to <span style="background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">MCET</span>
+                </h2>
+                <p class="login-subtitle">Sports & Extracurricular Activities Portal</p>
+            </div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label class="form-label" for="usernameOrEmail">Username or Email</label>
+                    <div style="position: relative;">
+                        <span style="position: absolute; left: 14px; top: 12px; color: var(--text-muted);">
+                            <i class="fa-regular fa-envelope"></i>
+                        </span>
+                        <input type="text" id="usernameOrEmail" class="form-control" style="padding-left: 40px;" placeholder="Enter email or username" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="password">
+                        Password
+                        <a href="/forgot-password" class="forgot-link">Forgot password?</a>
+                    </label>
+                    <div style="position: relative;">
+                        <span style="position: absolute; left: 14px; top: 12px; color: var(--text-muted);">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <input type="password" id="password" class="form-control" style="padding-left: 40px;" placeholder="Enter your password" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 10px;">
+                    <i class="fa-solid fa-right-to-bracket" style="margin-right: 8px;"></i> Sign In
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    <script th:src="@{/js/main.js}"></script>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const usernameOrEmail = document.getElementById('usernameOrEmail').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await API.post('/api/auth/login', { usernameOrEmail, password });
+                if (response && response.token) {
+                    // Save token in localStorage
+                    localStorage.setItem('jwt_token', response.token);
+                    Toast.success('Sign in successful! Redirecting...');
+                    
+                    // Redirect based on role
+                    setTimeout(() => {
+                        const role = response.role.toLowerCase();
+                        window.location.href = `/${role}/dashboard`;
+                    }, 800);
+                }
+            } catch (err) {
+                Toast.error(err.message || 'Login failed. Please check credentials.');
+            }
+        });
+        
+        // Show session expired message if redirected
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('expired')) {
+            setTimeout(() => Toast.info('Your session has expired. Please log in again.'), 500);
+        } else if (urlParams.has('logout')) {
+            setTimeout(() => Toast.success('Logged out successfully.'), 500);
+        }
+    </script>
+</body>
+</html>

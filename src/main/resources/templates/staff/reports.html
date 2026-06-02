@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Coordinated Reports - MCET</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .report-section {
+            margin-bottom: 30px;
+        }
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div th:replace="~{common/sidebar :: sidebar('reports')}"></div>
+        
+        <div class="main-wrapper">
+            <!-- Navbar -->
+            <div th:replace="~{common/navbar :: navbar('Coordinated Reports')}"></div>
+            
+            <div class="content-body animate-fade-in" style="max-width: 900px; margin: 0 auto;">
+                
+                <!-- 1. EVENT SPECIFIC OUTCOMES -->
+                <div class="glass-card report-section">
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-list-check" style="color: var(--accent-purple); margin-right: 8px;"></i> Event Outcomes Reports</h3>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Download student registration, attendance, and result standings for events assigned to you.</p>
+                    
+                    <form action="/api/admin/reports/participation" method="GET" target="_blank">
+                        <input type="hidden" name="deptId" th:value="${staff.department.deptId}">
+                        <div class="report-grid">
+                            <div class="form-group">
+                                <label class="form-label">Coordinated Event</label>
+                                <select name="category" class="form-control" style="background-color: var(--bg-secondary);">
+                                    <option value="">All Categories</option>
+                                    <option value="Sports">Sports</option>
+                                    <option value="Cultural">Cultural</option>
+                                    <option value="Technical">Technical</option>
+                                    <option value="Workshop">Workshop</option>
+                                    <option value="Seminar">Seminar</option>
+                                    <option value="Club_Activity">Club Activity</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Event Level Filter</label>
+                                <select name="level" class="form-control" style="background-color: var(--bg-secondary);">
+                                    <option value="">All Levels</option>
+                                    <option value="College">College</option>
+                                    <option value="Intercollege">Intercollege</option>
+                                    <option value="National">National</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Export Format</label>
+                                <select name="format" class="form-control" style="background-color: var(--bg-secondary);">
+                                    <option value="pdf">PDF Document</option>
+                                    <option value="csv">CSV Spreadsheet</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary" style="background: linear-gradient(135deg, var(--accent-purple), #7c3aed); box-shadow: var(--glow-purple);">
+                            <i class="fa-solid fa-file-arrow-down" style="margin-right: 6px;"></i> Generate Event Outcomes Report
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 2. LEADERBOARD BY STAFF DEPARTMENT -->
+                <div class="glass-card report-section">
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-trophy" style="color: var(--accent-gold); margin-right: 8px;"></i> Department Standings</h3>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Download leaderboard rankings restricted to students within your department (<b th:text="${staff.department.deptCode}">CSE</b>).</p>
+                    
+                    <form action="/api/admin/reports/leaderboard" method="GET" target="_blank">
+                        <input type="hidden" name="deptId" th:value="${staff.department.deptId}">
+                        <div class="report-grid" style="grid-template-columns: 1fr 1fr;">
+                            <div class="form-group">
+                                <label class="form-label">Academic Year Filter</label>
+                                <select name="yearOfStudy" class="form-control" style="background-color: var(--bg-secondary);">
+                                    <option value="">All Years</option>
+                                    <option value="1">1st Year</option>
+                                    <option value="2">2nd Year</option>
+                                    <option value="3">3rd Year</option>
+                                    <option value="4">4th Year</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Export Format</label>
+                                <select name="format" class="form-control" style="background-color: var(--bg-secondary);">
+                                    <option value="pdf">PDF Document</option>
+                                    <option value="csv">CSV Spreadsheet</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary" style="background: linear-gradient(135deg, var(--accent-gold), #b45309); box-shadow: var(--glow-gold);">
+                            <i class="fa-solid fa-file-arrow-down" style="margin-right: 6px;"></i> Generate Standings Report
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
