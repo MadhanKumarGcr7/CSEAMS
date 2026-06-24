@@ -42,26 +42,26 @@ INSERT INTO department (dept_name, dept_code, hod_name) VALUES
 
 -- ============================================================
 -- USERS (1 Admin + 12 Staff + 20 Students)
--- All passwords = 'password123' (bcrypt hashed, cost 10)
+-- All passwords: admin='admin123', staff='staff123', students='password123' (bcrypt hashed, cost 10)
 -- ============================================================
 -- Admin (user_id = 1)
 INSERT INTO user (username, email, password_hash, role) VALUES
-    ('admin', 'admin@mcet.in', '$2a$10$OVnOaHDkcOXfbUZPFh5qt.yJqUt6pl9uJaqEMxxM.vS5fY/cZNmsq', 'Admin');
+    ('admin', 'admin@mcet.in', '$2a$10$Q9FvebkbqXtrwgDGAe6geuFDR4zBcVZIIyN3FDXoOTWUC.nPkOthm', 'Admin');
 
 -- Staff Coordinators (user_id = 2 to 13)
 INSERT INTO user (username, email, password_hash, role) VALUES
-    ('staff.cse', 'staff.cse@mcet.in', '$2a$10$OVnOaHDkcOXfbUZPFh5qt.yJqUt6pl9uJaqEMxxM.vS5fY/cZNmsq', 'Staff'),
-    ('staff.ece', 'staff.ece@mcet.in', '$2a$10$OVnOaHDkcOXfbUZPFh5qt.yJqUt6pl9uJaqEMxxM.vS5fY/cZNmsq', 'Staff'),
-    ('staff.mech', 'staff.mech@mcet.in', '$2a$10$OVnOaHDkcOXfbUZPFh5qt.yJqUt6pl9uJaqEMxxM.vS5fY/cZNmsq', 'Staff'),
-    ('staff.civil', 'staff.civil@mcet.in', '$2a$10$OVnOaHDkcOXfbUZPFh5qt.yJqUt6pl9uJaqEMxxM.vS5fY/cZNmsq', 'Staff'),
-    ('staff.eee', 'staff.eee@mcet.in', '$2a$10$OVnOaHDkcOXfbUZPFh5qt.yJqUt6pl9uJaqEMxxM.vS5fY/cZNmsq', 'Staff'),
-    ('staff.it', 'staff.it@mcet.in', '$2a$10$OVnOaHDkcOXfbUZPFh5qt.yJqUt6pl9uJaqEMxxM.vS5fY/cZNmsq', 'Staff'),
-    ('staff.cyber', 'staff.cyber@mcet.in', '$2a$10$OVnOaHDkcOXfbUZPFh5qt.yJqUt6pl9uJaqEMxxM.vS5fY/cZNmsq', 'Staff'),
-    ('staff.aids', 'staff.aids@mcet.in', '$2a$10$OVnOaHDkcOXfbUZPFh5qt.yJqUt6pl9uJaqEMxxM.vS5fY/cZNmsq', 'Staff'),
-    ('staff.act', 'staff.act@mcet.in', '$2a$10$OVnOaHDkcOXfbUZPFh5qt.yJqUt6pl9uJaqEMxxM.vS5fY/cZNmsq', 'Staff'),
-    ('staff.vlsi', 'staff.vlsi@mcet.in', '$2a$10$OVnOaHDkcOXfbUZPFh5qt.yJqUt6pl9uJaqEMxxM.vS5fY/cZNmsq', 'Staff'),
-    ('staff.mca', 'staff.mca@mcet.in', '$2a$10$OVnOaHDkcOXfbUZPFh5qt.yJqUt6pl9uJaqEMxxM.vS5fY/cZNmsq', 'Staff'),
-    ('staff.sports', 'staff.sports@mcet.in', '$2a$10$OVnOaHDkcOXfbUZPFh5qt.yJqUt6pl9uJaqEMxxM.vS5fY/cZNmsq', 'Staff');
+    ('staff.cse', 'staff.cse@mcet.in', '$2a$10$NS/qM51MbdaqWmqj2l0SdO441.fD4SwcXLWWOBdQF1PAJEZv8oOOy', 'Staff'),
+    ('staff.ece', 'staff.ece@mcet.in', '$2a$10$NS/qM51MbdaqWmqj2l0SdO441.fD4SwcXLWWOBdQF1PAJEZv8oOOy', 'Staff'),
+    ('staff.mech', 'staff.mech@mcet.in', '$2a$10$NS/qM51MbdaqWmqj2l0SdO441.fD4SwcXLWWOBdQF1PAJEZv8oOOy', 'Staff'),
+    ('staff.civil', 'staff.civil@mcet.in', '$2a$10$NS/qM51MbdaqWmqj2l0SdO441.fD4SwcXLWWOBdQF1PAJEZv8oOOy', 'Staff'),
+    ('staff.eee', 'staff.eee@mcet.in', '$2a$10$NS/qM51MbdaqWmqj2l0SdO441.fD4SwcXLWWOBdQF1PAJEZv8oOOy', 'Staff'),
+    ('staff.it', 'staff.it@mcet.in', '$2a$10$NS/qM51MbdaqWmqj2l0SdO441.fD4SwcXLWWOBdQF1PAJEZv8oOOy', 'Staff'),
+    ('staff.cyber', 'staff.cyber@mcet.in', '$2a$10$NS/qM51MbdaqWmqj2l0SdO441.fD4SwcXLWWOBdQF1PAJEZv8oOOy', 'Staff'),
+    ('staff.aids', 'staff.aids@mcet.in', '$2a$10$NS/qM51MbdaqWmqj2l0SdO441.fD4SwcXLWWOBdQF1PAJEZv8oOOy', 'Staff'),
+    ('staff.act', 'staff.act@mcet.in', '$2a$10$NS/qM51MbdaqWmqj2l0SdO441.fD4SwcXLWWOBdQF1PAJEZv8oOOy', 'Staff'),
+    ('staff.vlsi', 'staff.vlsi@mcet.in', '$2a$10$NS/qM51MbdaqWmqj2l0SdO441.fD4SwcXLWWOBdQF1PAJEZv8oOOy', 'Staff'),
+    ('staff.mca', 'staff.mca@mcet.in', '$2a$10$NS/qM51MbdaqWmqj2l0SdO441.fD4SwcXLWWOBdQF1PAJEZv8oOOy', 'Staff'),
+    ('staff.sports', 'staff.sports@mcet.in', '$2a$10$NS/qM51MbdaqWmqj2l0SdO441.fD4SwcXLWWOBdQF1PAJEZv8oOOy', 'Staff');
 
 -- Students (20, user_id = 14 to 33)
 INSERT INTO user (username, email, password_hash, role) VALUES

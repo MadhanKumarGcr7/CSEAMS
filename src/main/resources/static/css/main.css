@@ -77,8 +77,8 @@ h1, h2, h3, h4, h5, h6 {
 /* Sidebar */
 .sidebar {
     width: var(--sidebar-width);
-    background: #ffffff;
-    border-right: 1px solid var(--border-glass);
+    background: #ffe0cc;
+    border-right: 1px solid rgba(242, 101, 34, 0.15);
     position: fixed;
     top: 0;
     bottom: 0;
@@ -140,9 +140,9 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .nav-item a:hover, .nav-item.active a {
-    color: var(--accent-blue);
-    background: rgba(37, 99, 235, 0.05);
-    border-left: 3px solid var(--accent-blue);
+    color: #ffffff;
+    background: #f26522;
+    border-left: 3px solid #d95a1d;
 }
 
 .sidebar-footer {

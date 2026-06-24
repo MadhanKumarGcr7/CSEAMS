@@ -32,7 +32,7 @@ public class AuthController {
     @GetMapping("/login")
     public String loginPage(HttpServletRequest request) {
         // If already authenticated (via cookie/JWT), redirect to appropriate dashboard
-        return "auth/login";
+        return "auth/index";
     }
 
     @GetMapping("/forgot-password")

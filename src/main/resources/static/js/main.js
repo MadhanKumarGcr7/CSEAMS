@@ -208,4 +208,156 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // ============================================================
+    //  MOUSE EFFECTS
+    // ============================================================
+
+    // --- 1. Custom Dual-Ring Cursor ---
+    const cursorStyle = document.createElement('style');
+    cursorStyle.textContent = `
+        *, *::before, *::after { cursor: none !important; }
+        #cseams-cursor-dot {
+            position: fixed; top: 0; left: 0; width: 8px; height: 8px;
+            background: #f97316; border-radius: 50%; pointer-events: none;
+            z-index: 999999; transform: translate(-50%, -50%);
+            transition: width 0.15s, height 0.15s, background 0.15s;
+            will-change: transform;
+        }
+        #cseams-cursor-ring {
+            position: fixed; top: 0; left: 0; width: 32px; height: 32px;
+            border: 2px solid rgba(249,115,22,0.6); border-radius: 50%;
+            pointer-events: none; z-index: 999998;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, border-color 0.2s, opacity 0.2s;
+            will-change: transform;
+        }
+        body.cursor-hover #cseams-cursor-dot  { width: 12px; height: 12px; background: #fb923c; }
+        body.cursor-hover #cseams-cursor-ring  { width: 44px; height: 44px; border-color: rgba(251,146,60,0.8); }
+        body.cursor-click #cseams-cursor-dot  { width: 6px; height: 6px; }
+        body.cursor-click #cseams-cursor-ring  { width: 52px; height: 52px; opacity: 0.3; }
+    `;
+    document.head.appendChild(cursorStyle);
+
+    const dot  = document.createElement('div'); dot.id  = 'cseams-cursor-dot';
+    const ring = document.createElement('div'); ring.id = 'cseams-cursor-ring';
+    document.body.appendChild(dot);
+    document.body.appendChild(ring);
+
+    let mx = -100, my = -100, rx = -100, ry = -100;
+
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+    // Smooth ring follows with lerp
+    (function animateCursor() {
+        rx += (mx - rx) * 0.12;
+        ry += (my - ry) * 0.12;
+        dot.style.transform  = `translate(${mx}px, ${my}px) translate(-50%,-50%)`;
+        ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%,-50%)`;
+        requestAnimationFrame(animateCursor);
+    })();
+
+    // Hover & click states
+    document.querySelectorAll('a, button, .nav-item, .stat-card, .glass-card, input, select, textarea, [role="button"]')
+        .forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+        });
+    document.addEventListener('mousedown', () => document.body.classList.add('cursor-click'));
+    document.addEventListener('mouseup',   () => document.body.classList.remove('cursor-click'));
+
+    // --- 2. Particle Sparkle Trail ---
+    const COLORS = ['#f97316','#fb923c','#fbbf24','#f43f5e','#a78bfa'];
+    function spawnParticle(x, y) {
+        const p = document.createElement('div');
+        const size = Math.random() * 6 + 3;
+        const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+        const angle = Math.random() * 2 * Math.PI;
+        const speed = Math.random() * 60 + 30;
+        p.style.cssText = `
+            position:fixed; left:${x}px; top:${y}px;
+            width:${size}px; height:${size}px;
+            background:${color}; border-radius:50%;
+            pointer-events:none; z-index:999997;
+            transform:translate(-50%,-50%);
+            animation: particleFade 0.7s ease-out forwards;
+            --dx:${Math.cos(angle)*speed}px; --dy:${Math.sin(angle)*speed}px;
+        `;
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 700);
+    }
+
+    const particleAnim = document.createElement('style');
+    particleAnim.textContent = `
+        @keyframes particleFade {
+            0%   { opacity:1; transform: translate(-50%,-50%) translate(0,0) scale(1); }
+            100% { opacity:0; transform: translate(-50%,-50%) translate(var(--dx), var(--dy)) scale(0); }
+        }
+    `;
+    document.head.appendChild(particleAnim);
+
+    let lastParticle = 0;
+    document.addEventListener('mousemove', e => {
+        const now = Date.now();
+        if (now - lastParticle > 40) {
+            spawnParticle(e.clientX, e.clientY);
+            lastParticle = now;
+        }
+    });
+
+    // --- 3. Click Ripple Burst ---
+    const rippleStyle = document.createElement('style');
+    rippleStyle.textContent = `
+        .cseams-ripple {
+            position: fixed; border-radius: 50%; pointer-events: none; z-index: 999996;
+            border: 2px solid rgba(249,115,22,0.8);
+            transform: translate(-50%,-50%) scale(0);
+            animation: rippleBurst 0.6s ease-out forwards;
+        }
+        @keyframes rippleBurst {
+            to { transform: translate(-50%,-50%) scale(4); opacity: 0; }
+        }
+    `;
+    document.head.appendChild(rippleStyle);
+
+    document.addEventListener('click', e => {
+        for (let i = 0; i < 3; i++) {
+            const r = document.createElement('div');
+            r.className = 'cseams-ripple';
+            const baseSize = 20 + i * 15;
+            r.style.cssText += `left:${e.clientX}px; top:${e.clientY}px; width:${baseSize}px; height:${baseSize}px; animation-delay:${i * 0.08}s;`;
+            document.body.appendChild(r);
+            setTimeout(() => r.remove(), 800);
+        }
+    });
+
+    // --- 4. Card Spotlight Glow on Mouse Move ---
+    document.querySelectorAll('.glass-card, .stat-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+            const rect  = card.getBoundingClientRect();
+            const relX  = e.clientX - rect.left;
+            const relY  = e.clientY - rect.top;
+            card.style.background = `radial-gradient(circle at ${relX}px ${relY}px,
+                rgba(249,115,22,0.12) 0%, rgba(15,23,42,0.6) 70%)`;
+        });
+        card.addEventListener('mouseleave', () => {
+            card.style.background = '';
+        });
+    });
+
+    // --- 5. Magnetic Pull on Sidebar Nav Items ---
+    document.querySelectorAll('.nav-item a').forEach(el => {
+        el.addEventListener('mousemove', e => {
+            const rect   = el.getBoundingClientRect();
+            const relX   = e.clientX - rect.left - rect.width  / 2;
+            const relY   = e.clientY - rect.top  - rect.height / 2;
+            el.style.transform = `translate(${relX * 0.18}px, ${relY * 0.18}px)`;
+        });
+        el.addEventListener('mouseleave', () => {
+            el.style.transform = 'translate(0,0)';
+            el.style.transition = 'transform 0.4s cubic-bezier(0.23,1,0.32,1)';
+            setTimeout(() => el.style.transition = '', 400);
+        });
+    });
+
 });
